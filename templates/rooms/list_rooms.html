@@ -1,96 +1,51 @@
-
 {% extends 'base.html' %}
 
 {% block title %}
-    Lista de Salas - {{ block.super }}
+ Salas - {{ block.super }}
 {% endblock title %}
 
 {% block body %}
+ <div class="modalidades-pagina">
 
-<br />
+ <section class="modalidades-topo">
+ <p class="modalidades-chamada">GymFit: espaço para todo tipo de treino.</p>
+ <h1>Conheça as nossas <strong>salas:</strong></h1>
+ {% if user.is_superuser %}
+ <a href="{% url 'rooms:add_room' %}" class="btn-cadastro">+ Nova sala</a>
+ {% endif %}
+ </section>
 
-<a href="{% url 'rooms:add_room' %}">
-    Cadastro de nova sala
-</a>
+ <div class="modalidades-grade cards-quadrados">
+ {% for room in rooms %}
+ <article class="modalidade-card">
+ <div class="modalidade-foto">
+ {% if room.photo %}
+ <img src="{{ room.photo.url }}" alt="{{ room.name }}" />
+ {% else %}
+ <span class="modalidade-sem-foto">{{ room.name|first }}</span>
+ {% endif %}
+ </div>
 
-<br />
-<br />
+ <div class="modalidade-nome">
+ <span>{{ room.name }}</span>
+ </div>
 
-<b>Lista de Salas</b>
-
-<table border="1">
-
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nome</th>
-            <th>Capacidade</th>
-            <th>Disponibilidade</th>
-            <th>Foto</th>
-            <th>Editar</th>
-            <th>Excluir</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        {% for room in rooms %}
-
-        <tr>
-            <td>{{ room.id }}</td>
-
-            <td>{{ room.name }}</td>
-
-            <td>{{ room.capacity }}</td>
-
-            <td>
-                {% if room.is_available %}
-                    Disponível
-                {% else %}
-                    Indisponível
-                {% endif %}
-            </td>
-
-            <td>
-                {% if room.photo %}
-                    <img src="{{ room.photo.url }}"
-                         width="100"
-                         alt="{{ room.name }}">
-                {% else %}
-                    Sem foto
-                {% endif %}
-            </td>
-
-            <td>
-                <a href="{% url 'rooms:edit_room' room.id %}">
-                    Editar
-                </a>
-            </td>
-
-            <td>
-                <form method="POST"
-                      action="{% url 'rooms:delete_room' room.id %}"
-                      onsubmit="return confirm('Deseja excluir esta sala?');">
-
-                    {% csrf_token %}
-
-                    <button type="submit">Excluir</button>
-
-                </form>
-            </td>
-
-        </tr>
-
-        {% empty %}
-
-        <tr>
-            <td colspan="7">Nenhuma sala cadastrada.</td>
-        </tr>
-
-        {% endfor %}
-
-    </tbody>
-
-</table>
-
+ {% if user.is_superuser %}
+ <div class="modalidade-admin">
+ <a href="{% url 'rooms:edit_room' room.id %}">Editar</a>
+ <form method="POST" action="{% url 'rooms:delete_room' room.id %}" onsubmit="return confirm('Deseja excluir esta sala?');">
+ {% csrf_token %}
+ <button type="submit">Excluir</button>
+ </form>
+ </div>
+ {% endif %}
+ </article>
+ {% empty %}
+ <p class="suave">Nenhuma sala cadastrada.</p>
+ {% endfor %}
+ </div>
+<div class="ver-planos" style="width: 100%; text-align: center; margin-top: 56px; margin-bottom: 40px;">
+ <a href="{% url 'plan:list_plans' %}" class="btn-cadastro">Ver planos</a>
+</div>
+ </div>
 {% endblock body %}

@@ -1,12 +1,14 @@
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
-
+from core.permissions import admin_required
+from django.contrib.auth.decorators import login_required
 from .forms import RoomForm
 from .models import Room
 
 
-def add_room(request):
+@admin_required
+def add_room(request):   
     template_name = 'rooms/add_room.html'
 
     if request.method == 'POST':
@@ -20,7 +22,7 @@ def add_room(request):
     context = {'form': form}
     return render(request, template_name, context)
 
-
+@login_required
 def list_rooms(request):
     template_name = 'rooms/list_rooms.html'
     rooms = Room.objects.all()
@@ -29,6 +31,7 @@ def list_rooms(request):
     return render(request, template_name, context)
 
 
+@admin_required
 def edit_room(request, id_room):
     template_name = 'rooms/add_room.html'
     room = get_object_or_404(Room, id=id_room)
@@ -47,6 +50,7 @@ def edit_room(request, id_room):
     return render(request, template_name, context)
 
 
+@admin_required
 @require_POST
 def delete_room(request, id_room):
     room = get_object_or_404(Room, id=id_room)

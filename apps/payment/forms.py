@@ -6,5 +6,5 @@ class PaymentForm(forms.ModelForm):
 
     class Meta:
         model = Payment
-        exclude = ()
+        exclude = ('paid_at', 'receipt','enrollment')
         

@@ -6,16 +6,27 @@
 
 {% block body %}
  <br />
- <b>Cadastro de Pagamento</b>
+ <a href="{% url 'payment:list_payments' %}">Ver pagamentos</a>
+ <br />
+ <br />
+ <b>Realizar Pagamento</b>
+ {% if plan %}
+ <div class="caixa" style="max-width: 360px; margin: 12px 0;">
+ <p style="margin: 0 0 6px;"><b>Plano escolhido:</b> {{ plan.name }}</p>
+ </div>
+  {% if nova_matricula %}
+ <p style="color: #aaa;">Sua matrícula neste plano será criada automaticamente ao concluir o pagamento.</p>
+ {% endif %}
+ {% endif %}
  <br />
  <br />
  <form action="" method="POST" enctype="multipart/form-data">
  {% csrf_token %}
+ {{ form.errors }}
  {{ form.non_field_errors }}
- <label>Matrícula:</label>
+ <label>Aluno:</label>
  <br />
- {{ form.enrollment }}
- {{ form.enrollment.errors }}
+ {{ member }}
  <br />
  <br />
  <label>Vencimento:</label>
@@ -36,18 +47,6 @@
  {{ form.method.errors }}
  <br />
  <br />
- <label>Pago em:</label>
- <br />
- {{ form.paid_at }}
- {{ form.paid_at.errors }}
- <br />
- <br />
- <label>Comprovante:</label>
- <br />
- {{ form.receipt }}
- {{ form.receipt.errors }}
- <br />
- <br />
- <button type="submit">Salvar</button>
+ <button type="submit">Pagar</button>
  </form>
 {% endblock %}

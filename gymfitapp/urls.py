@@ -35,6 +35,7 @@ urlpatterns = [
     path('planos/', include('plan.urls', namespace='plan')),
     path('salas/', include('rooms.urls', namespace='rooms')),
     path('sessoes/', include('class_sessions.urls', namespace='class_sessions')),
+    path('contas/', include('django.contrib.auth.urls')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

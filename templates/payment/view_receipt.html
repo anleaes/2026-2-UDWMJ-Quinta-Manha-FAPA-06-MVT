@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Comprovante #{{ payment.id }} - {{ block.super }}
+{% endblock title %}
+
+{% block body %}
+ <div class="nao-imprimir" style="margin-bottom: 16px;">
+ <a href="{% url 'payment:list_payments' %}">Voltar</a>
+ </div>
+
+ <article class="comprovante">
+ <h2>GymFit</h2>
+ <h3>Comprovante de pagamento nº {{ payment.id }}</h3>
+
+ <h4>Aluno</h4>
+ <p><b>Nome:</b> {{ member }}</p>
+ <p><b>CPF:</b> {{ member.cpf }}</p>
+ <p><b>E-mail:</b> {{ member.email }}</p>
+ <p><b>Telefone:</b> {{ member.phone }}</p>
+
+ <h4>Plano</h4>
+ <p>{{ plan.name }}</p>
+
+ <h4>Pagamento</h4>
+ <p><b>Forma de pagamento:</b> {{ payment.get_method_display }}</p>
+ <p><b>Valor:</b> R$ {{ payment.amount }}</p>
+ <p><b>Vencimento:</b> {{ payment.due_date|date:"d/m/Y" }}</p>
+ <p><b>Pago em:</b> {{ payment.paid_at|date:"d/m/Y H:i" }}</p>
+ </article>
+
+ <p class="nao-imprimir" style="margin-top: 16px;">
+ <button type="button" onclick="window.print()">Imprimir / Salvar como PDF</button>
+ </p>
+{% endblock body %}

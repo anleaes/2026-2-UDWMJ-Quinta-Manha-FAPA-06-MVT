@@ -6,17 +6,23 @@ function confirmarExclusao(event) {
 }
 
 // filtra as linhas da tabela enquanto digita
+function normalizar(texto) {
+    return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+// filtra as linhas da tabela e os cartões enquanto digita
 function filtrarTabela() {
     var campo = document.getElementById("busca");
     if (!campo) {
         return;
     }
-    campo.addEventListener("keyup", function () {
-        var texto = campo.value.toLowerCase();
-        var linhas = document.querySelectorAll("tbody tr");
-        linhas.forEach(function (linha) {
-            var achou = linha.textContent.toLowerCase().indexOf(texto) > -1;
-            linha.style.display = achou ? "" : "none";
+    campo.addEventListener("input", function () {
+        var texto = normalizar(campo.value.trim());
+        var itens = document.querySelectorAll("tbody tr, .item-busca");
+        itens.forEach(function (item) {
+            var conteudo = item.dataset.busca || item.textContent;
+            var achou = normalizar(conteudo).indexOf(texto) > -1;
+            item.style.display = achou ? "" : "none";
         });
     });
 }
@@ -39,6 +45,5 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     filtrarTabela();
-    marcarPagamentos();
     marcarMenu();
 });

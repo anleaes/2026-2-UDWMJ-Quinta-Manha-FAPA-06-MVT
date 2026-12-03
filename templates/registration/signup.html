@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Criar conta - {{ block.super }}
+{% endblock %}
+
+{% block body %}
+ <div class="login-box">
+ <h1>Criar conta</h1>
+ <p class="suave">Crie seu login. Depois você vai preencher seus dados de aluno.</p>
+
+ <form method="post">
+ {% csrf_token %}
+ {{ form.non_field_errors }}
+
+ {% for field in form %}
+ <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+ {{ field }}
+ {{ field.errors }}
+ {% if field.help_text %}<small class="suave">{{ field.help_text|safe }}</small>{% endif %}
+ {% endfor %}
+
+ <button type="submit">Criar conta</button>
+ </form>
+
+ <p class="suave" style="margin-top: 16px;">
+ Já tem conta? <a href="{% url 'login' %}">Entrar</a>
+ </p>
+ </div>
+{% endblock %}

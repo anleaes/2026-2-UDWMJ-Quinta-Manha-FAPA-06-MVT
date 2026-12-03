@@ -1,47 +1,60 @@
 {% extends 'base.html' %}
 
-{% block title %}
-    Lista de Agendamentos - {{ block.super }}
-{% endblock title %}
+{% block title %}Lista de Agendamentos - {{ block.super }}{% endblock title %}
 
 {% block body %}
+<div class="pagina-topo" style="margin-bottom: 20px;">
+    <h1>Lista de Agendamentos</h1>
+    <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 16px;"></div>
+  {% if user.is_superuser %}
+    <input type="text" id="busca" placeholder="Buscar Agendamento..." style="margin: 0;" />
+      <a href="{% url 'classbooking:add_class_booking' %}" class="btn-cadastro">Cadastro de novo agendamento</a>
+    {% endif %}
+      <a href="{% url 'class_sessions:list_class_sessions' %}" class="btn-cadastro">Agendar aula</a>
+    </div>
+</div>
 
-<br />
-    <a href="{% url 'classbooking:add_class_booking' %}">Cadastro de novo agendamento</a>
-<br />
-<br />
-<b>Lista de Agendamentos</b>
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Data</th>
-        <th>Compareceu</th>
-        <th>Status</th>
-        <th>Membro</th>
-        <th>Sessão</th>
-        <th></th>
-        <th></th>
-    </tr>
-    </thead>
-    <tbody>
-    {% for booking in bookings %}
-        <tr>
-            <td>{{ booking.id }}</td>
-            <td>{{ booking.booked_at }}</td>
-            <td>{{ booking.attended|yesno:"Sim,Não" }}</td>
-            <td>{{ booking.get_status_display }}</td>
-            <td>{{ booking.member }}</td>
-            <td>{{ booking.class_session }}</td>
-            <td>
+{% for booking in bookings %}
+<section class="perfil-bloco item-busca" style="margin-bottom: 16px;" data-busca="{{ booking.member }} {{ booking.class_sessions }}">
+    <dl class="perfil-lista" style="flex: 1;">
+        <div>
+            <dt>ID</dt>
+            <dd>{{ booking.id }}</dd>
+        </div>
+        <div>
+            <dt>Data</dt>
+            <dd>{{ booking.booked_at }}</dd>
+        </div>
+        <div>
+            <dt>Compareceu</dt>
+            <dd>{{ booking.attended|yesno:"Sim,Não,---" }}</dd>
+        </div>
+        <div>
+            <dt>Status</dt>
+            <dd>{{ booking.get_status_display }}</dd>
+        </div>
+        <div>
+            <dt>Membro</dt>
+            <dd>{{ booking.member }}</dd>
+        </div>
+        <div>
+            <dt>Sessão</dt>
+            <dd>{{ booking.class_sessions|default:"-" }}</dd>
+        </div>
+        <div>
+            {% if user.is_superuser %}
+            <dt>Ações</dt>
+            <dd style="margin-top: 4px; display: flex; gap: 8px;">
                 <a href="{% url 'classbooking:edit_class_booking' booking.id %}" class="btn-editar">Editar</a>
-            </td>
-            <td>
                 <a href="{% url 'classbooking:delete_class_booking' booking.id %}" class="btn-excluir">Excluir</a>
-            </td>
-        </tr> 
-    {% endfor %}
-    </tbody>
-</table>
-
+            </dd>
+            {% endif %}
+        </div>
+    </dl>
+</section>
+{% empty %}
+<section class="perfil-bloco">
+    <p>Nenhum agendamento cadastrado.</p>
+</section>
+{% endfor %}
 {% endblock body %}

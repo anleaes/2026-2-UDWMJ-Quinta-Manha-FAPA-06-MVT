@@ -6,7 +6,6 @@
 
 {% block body %}
  <br />
- <a href="{% url 'payment:add_payment' %}">Cadastro de novo pagamento</a>
  <br />
  <br />
  <b>Lista de Pagamentos</b>
@@ -23,8 +22,9 @@
  <th>Forma</th>
  <th>Pago em</th>
  <th>Comprovante</th>
- <th></th>
- <th></th>
+ {% if user.is_superuser %}
+ <th colspan="2">Ações</th>
+ {% endif %}
  </tr>
  </thead>
  <tbody>
@@ -37,16 +37,17 @@
  <td>{{ payment.get_method_display }}</td>
  <td>{{ payment.paid_at|date:"d/m/Y H:i" }}</td>
  <td>
- {% if payment.receipt %}
- <a href="{{ payment.receipt.url }}">Abrir comprovante</a>
- {% endif %}
+  <a href="{% url 'payment:view_receipt' payment.id %}">Abrir comprovante</a>
  </td>
- <td>
+ {% if user.is_superuser %}
+<td>
 <a href="{% url 'payment:edit_payment' payment.id %}" class="btn-editar">Editar</a>
- </td>
- <td>
- <a href="{% url 'payment:delete_payment' payment.id %}" class="btn-excluir">Excluir</a>
- </td>
+</td>
+<td>
+<a href="{% url 'payment:delete_payment' payment.id %}" class="btn-excluir">Excluir</a>
+</td>
+{% endif %}
+</tr>
  </tr>
  {% endfor %}
  </tbody>

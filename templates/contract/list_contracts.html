@@ -6,7 +6,10 @@
 
 {% block body %}
  <br />
- <a href="{% url 'contract:add_contract' %}">Cadastro de novo contrato</a>
+ {% if user.is_superuser %}
+    <input type="text" id="busca" placeholder="Buscar Contrato..." style="margin: 0;" />
+ <a href="{% url 'contract:add_contract' %}" class="btn-cadastro">Cadastro de novo contrato</a>
+ {% endif %}
  <br />
  <br />
  <b>Lista de Contratos</b>
@@ -20,9 +23,10 @@
  <th>Matrícula</th>
  <th>Assinado</th>
  <th>Data de assinatura</th>
- <th>PDF</th>
- <th></th>
- <th></th>
+ <th>Contrato</th>
+ {% if user.is_superuser %}
+<th colspan="2">Ações</th>
+{% endif %}
  </tr>
  </thead>
  <tbody>
@@ -30,7 +34,10 @@
  <tr>
  <th>{{ contract.id }}</th>
  <td>{{ contract.number }}</td>
- <td>{{ contract.enrollment }}</td>
+  <td>
+ {% if contract.member %}{{ contract.member }}{% else %}{{ contract.enrollment }}{% endif %}
+ {% if contract.plan %}<br /><small class="suave">{{ contract.plan.name }}</small>{% endif %}
+ </td>
  <td>
  {% if contract.is_signed == True %}
  Sim
@@ -47,16 +54,16 @@
 {% endif %}
 </td>
  <td>
- {% if contract.pdf %}
- <a href="{{ contract.pdf.url }}">Abrir PDF</a>
- {% endif %}
+ <a href="{% url 'contract:view_contract' contract.id %}">Ver contrato</a>
  </td>
+ {% if user.is_superuser %}
  <td>
  <a href="{% url 'contract:edit_contract' contract.id %}" class="btn-editar">Editar</a>
  </td>
  <td>
  <a href="{% url 'contract:delete_contract' contract.id %}" class="btn-excluir">Excluir</a>
  </td>
+{% endif %}
  </tr>
  {% endfor %}
  </tbody> 

@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.utils import timezone
 
 
 class ClassSession(models.Model):
@@ -43,4 +44,6 @@ class ClassSession(models.Model):
         ordering = ["scheduled_at"]
 
     def __str__(self):
-        return f"{self.description} - {self.scheduled_at:%d/%m/%Y %H:%M}"
+        hora_local = timezone.localtime(self.scheduled_at) if self.scheduled_at else None
+        data_formatada = hora_local.strftime("%d/%m/%Y %H:%M") if hora_local else ""
+        return f"{self.description} - {data_formatada}"

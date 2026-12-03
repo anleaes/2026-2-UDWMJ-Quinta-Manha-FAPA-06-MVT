@@ -1,53 +1,53 @@
 {% extends 'base.html' %}
 
 {% block title %}
-
-    Lista de Modalidades - {{ block.super }}
-
+ Modalidades - {{ block.super }}
 {% endblock title %}
 
 {% block body %}
+<nav class="trilha">
+ <a href="{% url 'core:home' %}">Home</a> <span>›</span> <span class="atual">Modalidades</span>
+ </nav>
+<div class="modalidades-pagina">
 
-<br />
-    <a href="{% url 'modality:add_modality' %}">Cadastro de nova modalidade</a>
-<br />
-<br />
-<b>Lista de Modalidades</b>
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Nome</th>
-        <th>Descrição</th>
-        <th>Máx. alunos</th>
-        <th>Ícone</th>
-        <th></th>
-        <th></th>
-    </tr>
-    </thead>
-    <tbody>
-    {% for modality in modalities %}
-        <tr>
-            <td>{{ modality.id }}</td>
-            <td>{{ modality.name }}</td>
-            <td>{{ modality.description }}</td>
-            <td>{{ modality.max_students }}</td>
-            <td>
-                {% if modality.icon %}
-                    <img src="{{ modality.icon.url }}" alt="{{ modality.name }}" width="50">
-                {% else %}
-                    Sem ícone
-                {% endif %}
-            </td>
-            <td>
-                <a href="{% url 'modality:edit_modality' modality.id %}">Editar</a>
-            </td>
-            <td>
-                <a href="{% url 'modality:delete_modality' modality.id %}">Excluir</a>
-            </td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
+ <section class="modalidades-topo">
+ <p class="modalidades-chamada">GymFit: muito mais que musculação.</p>
+ <h1>Escolha as suas <strong>modalidades:</strong></h1>
+ {% if user.is_superuser %}
+ <a href="{% url 'modality:add_modality' %}" class="btn-cadastro">+ Nova modalidade</a>
+ {% endif %}
+ </section>
 
-{% endblock body %}
+ <div class="modalidades-grade">
+ {% for modality in modalities %}
+ <article class="modalidade-card">
+ <div class="modalidade-foto">
+ {% if modality.icon %}
+ <img src="{{ modality.icon.url }}" alt="{{ modality.name }}" />
+ {% else %}
+ <span class="modalidade-sem-foto">{{ modality.name|first }}</span>
+ {% endif %}
+ </div>
+
+ <div class="modalidade-nome">
+ <span>{{ modality.name }}</span>
+ </div>
+
+ <p class="modalidade-info">{{ modality.description }}</p>
+
+ {% if user.is_superuser %}
+ <div class="modalidade-admin">
+ <a href="{% url 'modality:edit_modality' modality.id %}">Editar</a>
+ <a href="{% url 'modality:delete_modality' modality.id %}">Excluir</a>
+ </div>
+ {% endif %}
+ </article>
+ {% empty %}
+ <p class="suave">Nenhuma modalidade cadastrada.</p>
+ {% endfor %}
+ </div>
+ <div class="ver-planos" style="width: 100%; text-align: center; margin-top: 56px; margin-bottom: 40px;">
+ <a href="{% url 'plan:list_plans' %}" class="btn-cadastro">Escolha seu plano</a>
+</div>
+ </div>
+{% endblock body %} 

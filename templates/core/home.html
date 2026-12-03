@@ -2,26 +2,102 @@
 
 {% block title %}
  Início - {{ block.super }}
-{% endblock %}
+{% endblock title %}
 
 {% block body %}
- <br />
- <div class="centralizado">
- <h1>Bem-vindo à GymFit</h1>
- <p>Escolha uma opção abaixo para começar.</p> 
+
+ <nav class="site-menu">
+ <div class="site-menu-grupo">
+ <a href="{% url 'employee:list_employees' %}">Funcionários</a>
+ <a href="{% url 'plan:list_plans' %}">Planos</a>
+
+ <div class="menu-drop">
+ <span class="menu-drop-btn" tabindex="0">Treinos ▾</span>
+ <div class="menu-drop-lista">
+ <a href="{% url 'modality:list_modalities' %}">Modalidades</a>
+ <a href="{% url 'rooms:list_rooms' %}">Salas</a>
+ </div>
+ </div>
  </div>
 
- <div class="opcoes">
- <a href="{% url 'member:list_members' %}" class="menu-link"><button>Alunos</button></a>
- <a href="{% url 'employee:list_employees' %}" class="menu-link"><button>Funcionários</button></a>
- <a href="{% url 'plan:list_plans' %}" class="menu-link"><button>Planos</button></a>
- <a href="{% url 'modality:list_modalities' %}" class="menu-link"><button>Modalidades</button></a>
- <a href="{% url 'rooms:list_rooms' %}" class="menu-link"><button>Salas</button></a>
- <a href="{% url 'class_sessions:list_class_sessions' %}" class="menu-link"><button>Sessões de Aula</button></a>
- <a href="{% url 'enrollment:list_enrollments' %}" class="menu-link"><button>Matrículas</button></a>
- <a href="{% url 'contract:list_contracts' %}" class="menu-link"><button>Contratos</button></a>
- <a href="{% url 'payment:list_payments' %}" class="menu-link"><button>Pagamentos</button></a>
- <a href="{% url 'assessment:list_assessments' %}" class="menu-link"><button>Avaliações</button></a>
- <a href="{% url 'classbooking:list_class_bookings' %}" class="menu-link"><button>Reservas</button></a>
+ <div class="site-menu-grupo">
+ <div class="menu-drop menu-drop-dir">
+ <span class="menu-drop-btn" tabindex="0">Minha conta ▾</span>
+ <div class="menu-drop-lista">
+ {% if user.is_superuser %}
+ <a href="{% url 'member:list_members' %}">Alunos</a>
+ {% else %}
+ <a href="{% url 'member:my_profile' %}">Meu perfil</a>
+ {% endif %}
+ <a href="{% url 'enrollment:list_enrollments' %}">Matrículas</a>
+ <a href="{% url 'contract:list_contracts' %}">Contratos</a>
+ <a href="{% url 'payment:list_payments' %}">Pagamentos</a>
+ <a href="{% url 'classbooking:list_class_bookings' %}">Agendamentos</a>
+ <a href="{% url 'assessment:list_assessments' %}">Avaliações</a>
  </div>
-{% endblock %}
+ </div>
+ </div>
+ </nav>
+
+ <section class="home-secao">
+ <h1 class="home-titulo">O treino é só o começo.</h1>
+ <p class="home-sub">Na GymFit, você tem tudo para cuidar do seu bem-estar e ficar bem por inteiro.</p>
+
+ <div class="home-cards">
+ <a href="{% url 'employee:list_employees' %}" class="home-card home-card-equipe">
+ <span class="home-card-icone"></span>
+ <div class="home-card-texto">
+ <h2>Funcionários</h2>
+ <p>Conheça os instrutores e a equipe que cuidam do seu treino.</p>
+ </div>
+ </a>
+
+ <a href="{% url 'class_sessions:list_class_sessions' %}" class="home-card home-card-aulas">
+ <span class="home-card-icone"></span>
+ <div class="home-card-texto">
+ <h2>Sessões de aula</h2>
+ <p>Veja os horários, as vagas disponíveis e agende a sua aula.</p>
+ </div>
+ </a>
+
+ <a href="{% url 'assessment:list_assessments' %}" class="home-card home-card-avaliacoes">
+ <span class="home-card-icone"></span>
+ <div class="home-card-texto">
+ <h2>Avaliações</h2>
+ <p>Acompanhe sua composição corporal e sua evolução.</p>
+ </div>
+ </a>
+ </div>
+ </section>
+
+ <section class="home-secao">
+ <h2 class="home-titulo home-titulo-centro">Conheça alguns de nossos planos</h2>
+
+ <div class="home-planos">
+ {% for plan in planos %}
+ <article class="home-plano {% if plan.id == destaque_id %}home-plano-destaque{% endif %}">
+ {% if plan.id == destaque_id %}<span class="home-plano-selo">mais vantajoso</span>{% endif %}
+ <h3>{{ plan.name }}</h3>
+ <p class="home-plano-desc">{{ plan.description|truncatewords:18 }}</p>
+ <div class="home-plano-preco">R$ {{ plan.monthly_price }}<small> /mês</small></div>
+ <p class="home-plano-duracao">{{ plan.duration_months }} meses de fidelidade</p>
+ <div class="home-chips">
+ {% for modality in plan.modalities.all|slice:":4" %}
+ <span>{{ modality.name }}</span>
+ {% endfor %}
+ </div>
+ {% if not user.is_superuser %}
+ <a href="{% url 'payment:add_payment' %}?plano={{ plan.id }}" class="home-plano-btn">Escolher plano {{ plan.name }}</a>
+ {% endif %}
+ </article>
+ {% empty %}
+ <p class="home-vazio">Nenhum plano disponível no momento.</p>
+ {% endfor %}
+ </div>
+
+ <div class="home-mais">
+ <a href="{% url 'plan:list_plans' %}" class="btn-cadastro">Veja outros planos</a>
+ </div>
+ </section>
+
+{% endblock body %}

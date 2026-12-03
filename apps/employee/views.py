@@ -1,9 +1,13 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import EmployeeForm
 from .models import Employee
+from core.permissions import admin_required
+from django.contrib.auth.decorators import login_required
 
 
 # Create your views here.
+
+@login_required
 def list_employees(request):
     template_name = 'employee/list_employees.html'
     employees = Employee.objects.filter()
@@ -11,6 +15,8 @@ def list_employees(request):
         'employees': employees,
     }
     return render(request, template_name, context)
+
+@admin_required
 def add_employee(request):
     template_name = 'employee/add_employee.html'
 
@@ -26,6 +32,8 @@ def add_employee(request):
         'form': form,
     }
     return render(request, template_name, context)
+
+@admin_required
 def edit_employee(request, id_employee):
     template_name = 'employee/add_employee.html'
     employee = get_object_or_404(Employee, id=id_employee)
@@ -43,15 +51,10 @@ def edit_employee(request, id_employee):
         'employee': employee,
     }
     return render(request, template_name, context)
+
+@admin_required
 def delete_employee(request, id_employee):
-    template_name = 'employee/delete_employee.html'
     employee = get_object_or_404(Employee, id=id_employee)
-
-    if request.method == 'POST':
+    if request.method in ('POST', 'GET'):
         employee.delete(keep_parents=True)
-        return redirect('employee:list_employees')
-
-    context = {
-        'employee': employee,
-    }
-    return render(request, template_name, context)
+    return redirect('employee:list_employees')

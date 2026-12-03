@@ -13,6 +13,16 @@
 
 <div class="menu">
   <a href="{% url 'core:home' %}" class="logo">GymFit</a>
+    {% if user.is_authenticated %}
+  <div class="menu-user">
+    <span>Olá, {{ user.first_name|default:user.username }}</span>
+    {% if user.is_superuser %}<span class="tag-admin">Admin</span>{% endif %}
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-sair">Sair</button>
+    </form>
+  </div>
+  {% endif %}
 </div>
 
 <main class="conteudo">
