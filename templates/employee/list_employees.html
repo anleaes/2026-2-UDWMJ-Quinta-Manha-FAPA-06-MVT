@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Equipe - {{ block.super }}
+{% endblock title %}
+
+{% block body %}
+ <section class="equipe-topo">
+ <h1>Nossa equipe</h1>
+ <p class="suave">Conheça os profissionais que fazem a GymFit acontecer.</p>
+ {% if user.is_superuser %}
+ <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
+    <input type="text" id="busca" placeholder="Buscar funcionário..." style="margin: 0;" />
+ <a href="{% url 'employee:add_employee' %}" class="btn-cadastro">+ Cadastrar funcionário</a>
+ </div>
+ {% endif %}
+ </section>
+
+ <div class="equipe-grade">
+ {% for employee in employees %}
+<article class="equipe-card item-busca"
+ data-busca="{{ employee }} {{ employee.email }} {{ employee.phone }} {{ employee.get_position_display }}">
+ <div class="equipe-foto">
+ {% if employee.photo %}
+ <img src="{{ employee.photo.url }}" alt="{{ employee }}" />
+ {% else %}
+ <span>{{ employee.first_name|first }}{{ employee.last_name|first }}</span>
+ {% endif %}
+ </div>
+
+ <div class="equipe-info">
+ <h2>{{ employee }}</h2>
+ <p class="equipe-cargo">{{ employee.get_position_display }}</p>
+ <p class="equipe-detalhe">
+ {{ employee.email }}<br />
+ {{ employee.phone }}
+ {% if employee.cref %}<br />CREF: {{ employee.cref }}{% endif %}
+ </p>
+
+ {% if user.is_superuser %}
+ <div class="equipe-acoes">
+ <a href="{% url 'employee:edit_employee' employee.id %}" class="btn-editar">Editar</a>
+ <a href="{% url 'employee:delete_employee' employee.id %}" class="btn-excluir">Excluir</a>
+ </div>
+ {% endif %}
+ </div>
+ </article>
+ {% empty %}
+ <p class="suave">Nenhum funcionário cadastrado.</p>
+ {% endfor %}
+ </div>
+{% endblock body %}

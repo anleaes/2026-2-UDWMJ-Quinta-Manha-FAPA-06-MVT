@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Planos - {{ block.super }}
+{% endblock title %}
+
+{% block body %}
+ <nav class="trilha">
+ <a href="{% url 'core:home' %}">Home</a> <span>›</span> <span class="atual">Planos</span>
+ </nav>
+
+ <div class="planos-cabecalho">
+ <div>
+ <h1>Planos e preços GymFit</h1>
+ <p class="suave">Compare os benefícios de cada plano e comece a treinar.</p>
+ </div>
+ {% if user.is_superuser %}
+ <a href="{% url 'plan:add_plan' %}" class="btn-cadastro">+ Novo plano</a>
+ {% endif %}
+ </div>
+
+ <div class="planos-grade">
+ {% for plan in plans %}
+  <article class="plano-card {% if plan.id == destaque_id %}destaque{% endif %}">
+ <div class="plano-capa">
+ {% if plan.id == destaque_id %}<span class="plano-selo">Mais vantajoso</span>{% endif %}
+ </div>
+
+ <div class="plano-corpo">
+ <div class="plano-chamada">
+ {% for modality in plan.modalities.all %}{{ modality.name }}{% if not forloop.last %} · {% endif %}{% empty %}Treine do seu jeito{% endfor %}
+ </div>
+ <h2>{{ plan.name }}</h2>
+ <p class="plano-descricao">{{ plan.description }}</p>
+
+ <p class="plano-fidelidade">
+ {% if plan.duration_months > 1 %}{{ plan.duration_months }} meses de fidelidade{% else %}Sem fidelidade{% endif %}
+ </p>
+
+ <p class="plano-apartir">A partir de</p>
+ <div class="plano-preco">R$ {{ plan.monthly_price }}</div>
+ <p class="plano-obs">por mês{% if plan.duration_months > 1 %}, durante {{ plan.duration_months }} meses{% endif %}</p>
+
+ {% if user.is_superuser %}
+ {% if not plan.is_active %}<span class="badge badge-expired">Inativo</span>{% endif %}
+ <div class="plano-admin">
+ <a href="{% url 'plan:edit_plan' plan.id %}" class="plano-botao">Editar</a>
+ <a href="{% url 'plan:delete_plan' plan.id %}" class="plano-botao plano-botao-sec">Excluir</a>
+ </div>
+ {% else %}
+ <a href="{% url 'payment:add_payment' %}?plano={{ plan.id }}" class="plano-botao">Escolher  {{ plan.name }}</a>
+ {% endif %}
+ </div>
+ </article>
+ {% empty %}
+ <p class="suave">Nenhum plano disponível no momento.</p>
+ {% endfor %}
+ </div>
+{% endblock body %}

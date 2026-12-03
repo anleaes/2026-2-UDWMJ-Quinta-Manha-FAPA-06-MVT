@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Meu perfil - {{ block.super }}
+{% endblock title %}
+
+{% block body %}
+ <div class="pagina-topo">
+ <h1>Suas informações pessoais</h1>
+ <a href="{% url 'member:edit_member' member.id %}" class="btn-cadastro">Editar</a>
+ </div>
+
+ <section class="perfil-bloco">
+ <div class="perfil-foto">
+ {% if member.photo %}
+ <img src="{{ member.photo.url }}" alt="{{ member }}" />
+ {% else %}
+ <span>{{ member.first_name|first }}{{ member.last_name|first }}</span>
+ {% endif %}
+ </div>
+
+ <dl class="perfil-lista">
+ <div><dt>Nome</dt><dd>{{ member.first_name }} {{ member.last_name }}</dd></div>
+ <div><dt>CPF</dt><dd>{{ member.cpf }}</dd></div>
+ <div><dt>Data de nascimento</dt><dd>{{ member.birth_date|date:"d/m/Y" }}</dd></div>
+ <div><dt>Gênero</dt><dd>{{ member.get_gender_display }}</dd></div>
+ <div><dt>Telefone</dt><dd>{{ member.phone }}</dd></div>
+ <div><dt>E-mail</dt><dd>{{ member.email }}</dd></div>
+ <div><dt>Endereço</dt><dd>{{ member.address }}</dd></div>
+ <div><dt>Aluno desde</dt><dd>{{ member.registered_at|date:"d/m/Y" }}</dd></div>
+ </dl>
+ </section>
+
+ <h2 class="perfil-subtitulo">Informações da conta</h2>
+ <section class="perfil-bloco">
+ <dl class="perfil-lista">
+ <div><dt>Usuário</dt><dd>{{ user.username }}</dd></div>
+ <div><dt>E-mail da conta</dt><dd>{{ user.email }}</dd></div>
+ <div><dt>Conta criada em</dt><dd>{{ user.date_joined|date:"d/m/Y H:i" }}</dd></div>
+ <div><dt>Último acesso</dt><dd>{{ user.last_login|date:"d/m/Y H:i"|default:"—" }}</dd></div>
+ </dl>
+ </section>
+{% endblock body %}

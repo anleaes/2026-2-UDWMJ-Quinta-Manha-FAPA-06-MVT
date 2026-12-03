@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Entrar - {{ block.super }}
+{% endblock %}
+
+{% block body %}
+ <div class="login-box">
+ <h1>Entrar</h1>
+ <p class="suave">Acesse sua conta para ver suas aulas, matrículas e pagamentos.</p>
+
+ <form method="post">
+ {% csrf_token %}
+ {{ form.non_field_errors }}
+
+ <label for="{{ form.username.id_for_label }}">Usuário</label>
+ {{ form.username }}
+ {{ form.username.errors }}
+
+ <label for="{{ form.password.id_for_label }}">Senha</label>
+ {{ form.password }}
+ {{ form.password.errors }}
+
+ <input type="hidden" name="next" value="{{ next }}">
+ <button type="submit">Entrar</button>
+ </form>
+
+ <p class="suave" style="margin-top: 16px;">
+ Ainda não tem login? <a href="{% url 'core:signup' %}">Criar conta</a>
+ </p>
+ </div>
+{% endblock %}

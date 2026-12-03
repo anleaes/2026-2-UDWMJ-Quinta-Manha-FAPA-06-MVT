@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Modalidades - {{ block.super }}
+{% endblock title %}
+
+{% block body %}
+<nav class="trilha">
+ <a href="{% url 'core:home' %}">Home</a> <span>›</span> <span class="atual">Modalidades</span>
+ </nav>
+<div class="modalidades-pagina">
+
+ <section class="modalidades-topo">
+ <p class="modalidades-chamada">GymFit: muito mais que musculação.</p>
+ <h1>Escolha as suas <strong>modalidades:</strong></h1>
+ {% if user.is_superuser %}
+ <a href="{% url 'modality:add_modality' %}" class="btn-cadastro">+ Nova modalidade</a>
+ {% endif %}
+ </section>
+
+ <div class="modalidades-grade">
+ {% for modality in modalities %}
+ <article class="modalidade-card">
+ <div class="modalidade-foto">
+ {% if modality.icon %}
+ <img src="{{ modality.icon.url }}" alt="{{ modality.name }}" />
+ {% else %}
+ <span class="modalidade-sem-foto">{{ modality.name|first }}</span>
+ {% endif %}
+ </div>
+
+ <div class="modalidade-nome">
+ <span>{{ modality.name }}</span>
+ </div>
+
+ <p class="modalidade-info">{{ modality.description }}</p>
+
+ {% if user.is_superuser %}
+ <div class="modalidade-admin">
+ <a href="{% url 'modality:edit_modality' modality.id %}">Editar</a>
+ <a href="{% url 'modality:delete_modality' modality.id %}">Excluir</a>
+ </div>
+ {% endif %}
+ </article>
+ {% empty %}
+ <p class="suave">Nenhuma modalidade cadastrada.</p>
+ {% endfor %}
+ </div>
+ <div class="ver-planos" style="width: 100%; text-align: center; margin-top: 56px; margin-bottom: 40px;">
+ <a href="{% url 'plan:list_plans' %}" class="btn-cadastro">Escolha seu plano</a>
+</div>
+ </div>
+{% endblock body %} 

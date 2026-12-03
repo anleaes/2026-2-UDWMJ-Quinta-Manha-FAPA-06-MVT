@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Sessões de Aula - {{ block.super }}
+{% endblock title %}
+
+{% block body %}
+ <div class="pagina-topo">
+ <h1>Sessões de Aula</h1>
+ {% if user.is_superuser %}
+ <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
+    <input type="text" id="busca" placeholder="Buscar Aula..." style="margin: 0;" />
+ <a href="{% url 'class_sessions:add_class_session' %}" class="btn-cadastro">+ Nova sessão</a>
+ </div>
+ {% endif %}
+ </div>
+
+ <div class="tabela-wrap">
+ <table>
+ <thead>
+ <tr>
+ <th>Data e horário</th>
+ <th>Modalidade</th>
+ <th>Sala</th>
+ <th>Instrutor</th>
+ <th>Duração</th>
+ <th>Descrição</th>
+ <th>Vagas</th>
+{% if user.is_superuser %}
+<th colspan="3">Ações</th>
+{% endif %}
+ </tr>
+ </thead>
+ <tbody>
+ {% for session in class_sessions %}
+ <tr data-busca="{{ session.instructor }} {{ session.modality }} {{ session.room }}">
+ <tr>
+ <td>{{ session.scheduled_at|date:"d/m/Y H:i" }}</td>
+ <td>{{ session.modality }}</td>
+ <td>{{ session.room }}</td>
+ <td>{{ session.instructor }}</td>
+ <td>{{ session.duration_minutes }} min</td>
+ <td>{{ session.description }}</td>
+ <td>
+ {% if session.vagas > 0 %}
+ <span class="badge badge-active">{{ session.vagas }} de {{ session.room.capacity }} vagas</span>
+ {% else %}
+ <span class="badge badge-expired">Esgotado</span>
+ {% endif %}
+ </td>
+ <td>
+{% if not user.is_superuser %}
+<form method="post" action="{% url 'classbooking:book_session' session.id %}">
+{% csrf_token %}
+<button type="submit" class="btn-cadastro" {% if session.vagas <= 0 %}disabled{% endif %}>
+{% if session.vagas <= 0 %}Esgotado{% else %}Agendar{% endif %}
+</button>
+</form>
+{% endif %}
+</td>
+ {% if user.is_superuser %}
+ <td><a href="{% url 'class_sessions:edit_class_session' session.id %}" class="btn-editar">Editar</a></td>
+ <td>
+ <form method="POST" action="{% url 'class_sessions:delete_class_session' session.id %}" onsubmit="return confirm('Deseja realmente excluir esta sessão de aula?');">
+ {% csrf_token %}
+ <button type="submit" class="btn-excluir">Excluir</button>
+ </form>
+ </td>
+ {% endif %}
+ </tr>
+ {% empty %}
+ <tr>
+ <td colspan="10" class="vazio">Nenhuma sessão de aula cadastrada.</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+{% endblock body %}

@@ -3,66 +3,68 @@
 {% block title %}Lista de Membros - {{ block.super }}{% endblock title %}
 
 {% block body %}
-<h1>Lista de Membros</h1>
-<a href="{% url 'member:add_member' %}">Cadastrar membro</a>
-
-<div style="overflow-x: auto;">
-    <table border="1">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nome</th>
-                <th>Sobrenome</th>
-                <th>Endereço</th>
-                <th>Telefone</th>
-                <th>E-mail</th>
-                <th>Data de nascimento</th>
-                <th>Gênero</th>
-                <th>CPF</th>
-                <th>Data de cadastro</th>
-                <th>Foto</th>
-                <th>Atestado médico</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for member in members %}
-            <tr>
-                <td>{{ member.id }}</td>
-                <td>{{ member.first_name }}</td>
-                <td>{{ member.last_name }}</td>
-                <td>{{ member.address }}</td>
-                <td>{{ member.phone }}</td>
-                <td>{{ member.email }}</td>
-                <td>{{ member.birth_date|date:"d/m/Y" }}</td>
-                <td>{{ member.get_gender_display }}</td>
-                <td>{{ member.cpf }}</td>
-                <td>{{ member.registered_at|date:"d/m/Y H:i" }}</td>
-                <td>
-                    {% if member.photo %}
-                        <img src="{{ member.photo.url }}" alt="Foto de {{ member }}" width="70" height="70" style="object-fit: cover;">
-                    {% else %}
-                        Sem foto
-                    {% endif %}
-                </td>
-                <td>
-                    {% if member.medical_certificate %}
-                        <a href="{{ member.medical_certificate.url }}" target="_blank" rel="noopener noreferrer">Ver atestado</a>
-                    {% else %}
-                        Não informado
-                    {% endif %}
-                </td>
-                <td>
-                    <a href="{% url 'member:edit_member' member.id %}" class="btn-editar">Editar</a>
-                    <a href="{% url 'member:delete_member' member.id %}" class="btn-excluir">Excluir</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="13">Nenhum membro cadastrado.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="pagina-topo">
+    <h1>Lista de Alunos</h1>
+    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
+    <input type="text" id="busca" placeholder="Buscar aluno..." style="margin: 0;" />
+    <a href="{% url 'member:add_member' %}" class="btn-cadastro">Cadastrar aluno</a>
+    </div>
 </div>
+
+{% for member in members %}
+
+<section class="perfil-bloco item-busca" style="margin-bottom: 16px; align-items: center;"
+ data-busca="{{ member }} {{ member.cpf }} {{ member.email }} {{ member.phone }}">
+ 
+    <div class="perfil-foto">
+        {% if member.photo %}
+            <img src="{{ member.photo.url }}" alt="{{ member }}" />
+        {% else %}
+            <span>{{ member.first_name|first }}{{ member.last_name|first }}</span>
+        {% endif %}
+    </div>
+
+    <dl class="perfil-lista" style="flex: 1;">
+        <div>
+            <dt>ID</dt>
+            <dd>#{{ member.id }}</dd>
+        </div>
+        <div>
+            <dt>Nome</dt>
+            <dd>{{ member }}</dd>
+        </div>
+        <div>
+            <dt>Telefone</dt>
+            <dd>{{ member.phone }}</dd>
+        </div>
+        <div>
+            <dt>Email</dt>
+            <dd>{{ member.email }}</dd>
+        </div>
+        <div>
+            <dt>Data de nascimento</dt>
+            <dd>{{ member.birth_date|date:'d/m/Y' }}</dd>
+        </div>
+        <div>
+            <dt>CPF</dt>
+            <dd>{{ member.cpf }}</dd>
+        </div>
+        <div>
+            <dt>Data de cadastro</dt>
+            <dd>{{ member.registered_at|date:'d/m/Y' }}</dd>
+        </div>
+        <div>
+            <dt>Ações</dt>
+            <dd style="margin-top: 4px; display: flex; gap: 8px;">
+                <a href="{% url 'member:edit_member' member.id %}" class="btn-editar">Editar</a>
+                <a href="{% url 'member:delete_member' member.id %}" class="btn-excluir">Excluir</a>
+            </dd>
+        </div>
+    </dl>
+</section>
+{% empty %}
+<section class="perfil-bloco">
+    <p>Nenhum membro cadastrado.</p>
+</section>
+{% endfor %}
 {% endblock body %}

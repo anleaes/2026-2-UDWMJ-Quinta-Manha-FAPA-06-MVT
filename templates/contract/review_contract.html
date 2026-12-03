@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Contrato - {{ block.super }}
+{% endblock title %}
+
+{% block body %}
+ <article class="contrato-doc">
+ <h2>Contrato de Prestação de Serviços</h2>
+ {% if modo == 'ver' %}<p><b>Nº do contrato:</b> {{ contract.number }}</p>{% endif %}
+
+ <h3>Contratada</h3>
+ <p>Academia <b>GymFit</b>.</p>
+
+ <h3>Contratante (aluno)</h3>
+ <p>
+ <b>{{ member }}</b><br />
+ CPF: {{ member.cpf }}<br />
+ E-mail: {{ member.email }}<br />
+ Telefone: {{ member.phone }}<br />
+ Endereço: {{ member.address }}
+ </p>
+
+ <h3>Plano contratado</h3>
+ <p>
+ <b>{{ plan.name }}</b><br />
+ {{ plan.description }}<br />
+ Mensalidade: R$ {{ plan.monthly_price }} &middot; Duração: {{ plan.duration_months }} meses<br />
+ Modalidades:
+ {% for modality in plan.modalities.all %}{{ modality.name }}{% if not forloop.last %}, {% endif %}{% empty %}nenhuma{% endfor %}
+ </p>
+
+ {% if valor %}
+ <h3>Pagamento</h3>
+ <p>Valor: <b>R$ {{ valor }}</b> &middot; Forma: {{ forma }}</p>
+ {% endif %}
+
+ <h3>Termos de aceitação</h3>
+ <ol>
+ <li>O CONTRATANTE terá acesso às modalidades incluídas no plano durante o período contratado.</li>
+ <li>O pagamento deve ser feito conforme a opção escolhida no momento da inscrição.</li>
+ <li>O cancelamento pode ser solicitado na recepção, e valores já pagos seguem as regras internas da CONTRATADA.</li>
+ <li>O CONTRATANTE declara que as informações acima são verdadeiras e que está apto à prática de atividades físicas.</li>
+ <li>Ao assinar, o contrato passa a valer a partir da data de assinatura e a matrícula é ativada.</li>
+ </ol>
+
+ <h3>Assinatura</h3>
+ <div class="assinatura">
+ <p><b>Data de assinatura:</b>
+ {% if data_assinatura %}{{ data_assinatura|date:"d/m/Y" }}{% else %}Pendente{% endif %}
+ </p>
+
+ {% if modo == 'novo' %}
+ <form method="post" class="acoes-contrato nao-imprimir">
+ {% csrf_token %}
+ <button type="submit" name="acao" value="assinar">Assinar</button>
+ <button type="submit" name="acao" value="cancelar" class="btn-secundario">Cancelar</button>
+ </form>
+ {% else %}
+ <p><b>Assinado:</b> {% if contract.is_signed %}Sim{% else %}Não{% endif %}</p>
+ {% endif %}
+ </div>
+ </article>
+
+ {% if modo == 'ver' %}
+ <p class="nao-imprimir" style="margin-top: 16px;">
+ <a href="{% url 'contract:list_contracts' %}">Voltar</a>
+ &nbsp;&middot;&nbsp;
+ <button type="button" onclick="window.print()">Imprimir / Salvar como PDF</button>
+ </p>
+ {% endif %}
+{% endblock body %}

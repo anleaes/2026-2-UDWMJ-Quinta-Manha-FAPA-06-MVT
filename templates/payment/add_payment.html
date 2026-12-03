@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ Adicionar Pagamento - {{ block.super }}
+{% endblock %}
+
+{% block body %}
+ <br />
+ <a href="{% url 'payment:list_payments' %}">Ver pagamentos</a>
+ <br />
+ <br />
+ <b>Realizar Pagamento</b>
+ {% if plan %}
+ <div class="caixa" style="max-width: 360px; margin: 12px 0;">
+ <p style="margin: 0 0 6px;"><b>Plano escolhido:</b> {{ plan.name }}</p>
+ </div>
+  {% if nova_matricula %}
+ <p style="color: #aaa;">Sua matrícula neste plano será criada automaticamente ao concluir o pagamento.</p>
+ {% endif %}
+ {% endif %}
+ <br />
+ <br />
+ <form action="" method="POST" enctype="multipart/form-data">
+ {% csrf_token %}
+ {{ form.errors }}
+ {{ form.non_field_errors }}
+ <label>Aluno:</label>
+ <br />
+ {{ member }}
+ <br />
+ <br />
+ <label>Vencimento:</label>
+ <br />
+ {{ form.due_date }}
+ {{ form.due_date.errors }}
+ <br />
+ <br />
+ <label>Valor:</label>
+ <br />
+ {{ form.amount }}
+ {{ form.amount.errors }}
+ <br />
+ <br />
+ <label>Forma de pagamento:</label>
+ <br />
+ {{ form.method }}
+ {{ form.method.errors }}
+ <br />
+ <br />
+ <button type="submit">Pagar</button>
+ </form>
+{% endblock %}

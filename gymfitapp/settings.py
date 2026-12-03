@@ -1,3 +1,4 @@
+
 """
 Django settings for gymfitapp project.
 
@@ -10,14 +11,14 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
-import sys 
+import sys
 from pathlib import Path
 from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APPS_DIR = os.path.join(BASE_DIR, 'apps') 
-sys.path.insert(0, APPS_DIR) 
+APPS_DIR = os.path.join(BASE_DIR, 'apps')
+sys.path.insert(0, APPS_DIR)
 
 
 # Quick-start development settings - unsuitable for production
@@ -42,8 +43,18 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'core.apps.CoreConfig',
+    'classbooking.apps.ClassbookingConfig',
     'person.apps.PersonConfig',
     'member.apps.MemberConfig',
+    'employee.apps.EmployeeConfig',
+    'enrollment.apps.EnrollmentConfig',
+    'contract.apps.ContractConfig',
+    'assessment.apps.AssessmentConfig',
+    'payment.apps.PaymentConfig',
+    'modality.apps.ModalityConfig',
+    'plan.apps.PlanConfig',
+    'rooms.apps.RoomsConfig',
+    'class_sessions.apps.ClassSessionsConfig',
 ]
 
 MIDDLEWARE = [
@@ -52,6 +63,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.auth.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -79,23 +91,23 @@ WSGI_APPLICATION = 'gymfitapp.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES= {     
-    'default': {         
-        'ENGINE': 'django.db.backends.oracle',         
-        'NAME': config('TNS_NAME'),         
-        'USER': config('DB_USER'),         
-        'PASSWORD': config('DB_PASSWORD'),         
-        'OPTIONS': {             
-            'config_dir': config('TNS_ADMIN'),             
-            'wallet_location': config('TNS_ADMIN'),             
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.oracle',
+        'NAME': config('TNS_NAME'),
+        'USER': config('DB_USER'),
+        'PASSWORD': config('DB_PASSWORD'),
+        'OPTIONS': {
+            'config_dir': config('TNS_ADMIN'),
+            'wallet_location': config('TNS_ADMIN'),
             'wallet_password': config('WALLET_PASSWORD'),
-        },     
-    } 
+        },
+    }
 }
 
 
 # Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
+# https://docs.djangoproject.com/en/6.1/topics/auth/password-validation/
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -130,12 +142,12 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')
-STATICFILES_DIRS = [ 
-    os.path.join(BASE_DIR, 'staticfiles'), 
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'staticfiles'),
 ]
-MEDIA_URL = '/media/' 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media') 
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
 # Email
@@ -146,3 +158,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'core:home'
+LOGOUT_REDIRECT_URL = 'login'
+

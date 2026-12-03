@@ -6,7 +6,7 @@
 {% endblock title %}
 
 {% block body %}
-<h1>{% if member %}Editar Membro{% else %}Cadastrar Membro{% endif %}</h1>
+<h1>{% if member %}Editar Membro{% else %}Insira suas informações{% endif %}</h1>
 
 <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
@@ -21,6 +21,6 @@
     {% endfor %}
 
     <button type="submit">Salvar</button>
-    <a href="{% url 'member:list_members' %}">Voltar</a>
+    <a href="{% if user.is_superuser %}{% url 'member:list_members' %}{% else %}{% url 'member:my_profile' %}{% endif %}">Voltar</a>
 </form>
 {% endblock body %}

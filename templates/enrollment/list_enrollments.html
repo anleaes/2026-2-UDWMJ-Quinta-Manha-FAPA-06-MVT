@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Matrículas - {{ block.super }}{% endblock title %}
+
+{% block body %}
+<div class="pagina-topo">
+    <h1>Lista de Matrículas</h1>
+  <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
+    <input type="text" id="busca" placeholder="Buscar matrícula..." style="margin: 0;" />
+      {% if user.is_superuser %}
+        <a href="{% url 'enrollment:add_enrollment' %}" class="btn-cadastro">Cadastro de nova matrícula</a>
+      {% endif %}
+  </div>
+</div>
+
+{% for enrollment in enrollments %}
+
+<section class="perfil-bloco item-busca" style="margin-bottom: 16px; align-items: center;"
+ data-busca="{{ enrollment.member }} {{ enrollment.member.cpf }} {{ enrollment.member.email }} {{ enrollment.member.phone }} {{enrollment.id}}">
+
+    <dl class="perfil-lista" style="flex: 1;">
+        <div>
+            <dt>ID</dt>
+            <dd>{{ enrollment.id }}</dd>
+        </div>
+        <div>
+            <dt>Aluno</dt>
+            <dd>{{ enrollment.member }}</dd>
+        </div>
+        <div>
+            <dt>Plano</dt>
+            <dd>{{ enrollment.plan }}</dd>
+        </div>
+        <div>
+            <dt>Funcionário</dt>
+            <dd>{{ enrollment.employee }}</dd>
+        </div>
+        <div>
+            <dt>Início</dt>
+            <dd>{{ enrollment.start_date|date:"d/m/Y" }}</dd>
+        </div>
+        <div>
+            <dt>Término</dt>
+            <dd>{{ enrollment.end_date|date:"d/m/Y" }}</dd>
+        </div>
+        <div>
+            <dt>Status</dt>
+            <dd><span class="badge badge-{{ enrollment.status }}">{{ enrollment.get_status_display }}</span></dd>
+        </div>
+        <div>
+            <dt>Total</dt>
+            <dd>R$ {{ enrollment.total }}</dd>
+        </div>
+        <div>
+            {% if user.is_superuser %}
+            <dt>Ações</dt>
+            <dd style="margin-top: 4px; display: flex; gap: 8px;">
+                <a href="{% url 'enrollment:edit_enrollment' enrollment.id %}" class="btn-editar">Editar</a>
+                <a href="{% url 'enrollment:delete_enrollment' enrollment.id %}" class="btn-excluir">Excluir</a>
+            </dd>
+            {% endif %}
+        </div>
+    </dl>
+</section>
+{% empty %}
+<section class="perfil-bloco">
+    <p>Nenhuma matrícula cadastrada.</p>
+</section>
+{% endfor %}
+
+{% endblock body %}

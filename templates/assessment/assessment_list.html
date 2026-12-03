@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Avaliações Físicas - {{ block.super }}{% endblock title %}
+
+{% block body %}
+<div class="pagina-topo">
+    <h1>Lista de Avaliações Físicas</h1>
+    {% if user.is_superuser %}
+    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
+    <input type="text" id="busca" placeholder="Buscar avaliação..." style="margin: 0;" />
+    <a href="{% url 'assessment:add_assessment' %}" class="btn-cadastro">Cadastro de nova avaliação</a>
+    </div>
+    {% endif %}
+</div>
+
+{% for assessment in assessments %}
+
+<section class="perfil-bloco item-busca" style="margin-bottom: 16px; align-items: center;"
+ data-busca="{{ assessment.member }}">
+ 
+    <dl class="perfil-lista" style="flex: 1;">
+        <div>
+            <dt>ID</dt>
+            <dd>{{ assessment.id }}</dd>
+        </div>
+        <div>
+            <dt>Membro</dt>
+            <dd>{{ assessment.member }}</dd>
+        </div>
+        <div>
+            <dt>Profissional</dt>
+            <dd>{{ assessment.employee }}</dd>
+        </div>
+        <div>
+            <dt>Peso (kg)</dt>
+            <dd>{{ assessment.weight }} kg</dd>
+        </div>
+        <div>
+            <dt>Altura (m)</dt>
+            <dd>{{ assessment.height }} m</dd>
+        </div>
+        <div>
+            <dt>% Gordura</dt>
+            <dd>{{ assessment.body_fat_percentage }}%</dd>
+        </div>
+        <div>
+            <dt>Data</dt>
+            <dd>{{ assessment.assessment_date }}</dd>
+        </div>
+        <div>
+            <dt>IMC</dt>
+            <dd>{{ assessment.imc }}</dd>
+        </div>
+        <div>
+            <dt>Status IMC</dt>
+            <dd>{{ assessment.imc_status }}</dd>
+        </div>
+        <div>
+            {% if user.is_superuser %}
+            <dt>Ações</dt>
+            <dd style="margin-top: 4px; display: flex; gap: 8px;">
+                <a href="{% url 'assessment:edit_assessment' assessment.id %}" class="btn-editar">Editar</a>
+                <a href="{% url 'assessment:delete_assessment' assessment.id %}" class="btn-excluir">Excluir</a>
+            </dd>
+            {% endif %}
+        </div>
+    </dl>
+</section>
+{% empty %}
+<section class="perfil-bloco">
+    <p>Nenhuma avaliação física cadastrada.</p>
+</section>
+{% endfor %}
+{% endblock body %}
